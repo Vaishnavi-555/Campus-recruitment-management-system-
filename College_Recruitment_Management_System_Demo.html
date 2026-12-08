@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>College Recruitment Management System</title>
+<style>
+:root{--navy:#172554;--blue:#3157c8;--pale:#eef2ff;--ink:#182238;--muted:#64748b;--line:#e5eaf2;--bg:#f6f8fc;--green:#16845b;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(110deg,#172554,#3157c8);color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:750}.sub{font-size:12px;opacity:.8;margin-top:4px}.rolebox{display:flex;gap:8px;align-items:center}select,button,input{font:inherit}select{padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:white}
+main{max-width:1180px;margin:28px auto;padding:0 18px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}h1{font-size:26px;margin:0 0 6px}.muted{color:var(--muted);font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{border:1px solid var(--line);background:white;color:#334155;padding:10px 15px;border-radius:10px;cursor:pointer}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.stat,.panel,.job{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 3px 14px #18223808}.stat .num{font-size:27px;font-weight:750;margin:8px 0}.stat .label{font-size:13px;color:var(--muted)}
+.panel h2{font-size:17px;margin:0 0 14px}.panel{margin:14px 0}.split{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.jobs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.job h3{margin:0 0 7px;font-size:16px}.tag{display:inline-block;background:var(--pale);color:#3157c8;padding:5px 8px;border-radius:20px;font-size:11px;margin:3px 4px 3px 0}.status{font-size:12px;font-weight:650;color:var(--green)}
+button.primary{background:var(--blue);color:white;border:0;padding:10px 14px;border-radius:9px;cursor:pointer;font-weight:650}button.secondary{background:white;border:1px solid var(--line);padding:9px 12px;border-radius:9px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650;background:#fafbfe}
+.formrow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field select{padding:10px;border:1px solid var(--line);border-radius:8px;width:100%}
+.notice{background:#f0f6ff;border:1px solid #dbeafe;padding:12px;border-radius:10px;color:#334155;font-size:13px;line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.split,.jobs{grid-template-columns:1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr}.formrow{grid-template-columns:1fr}header{padding:18px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">🎓 College Recruitment Management System</div><div class="sub">Campus placement portal · Demonstration prototype</div></div>
+<div class="rolebox"><span style="font-size:13px">View as</span><select id="role" onchange="render()"><option>Student</option><option>Placement Officer</option><option>Company Recruiter</option><option>Administrator</option></select></div></header>
+<main><div class="welcome"><div><h1 id="heading">Student Dashboard</h1><div class="muted" id="desc">Discover opportunities and manage your placement journey.</div></div><span class="tag">DEMO VERSION · Sample data</span></div>
+<div class="grid" id="stats"></div><div class="tabs" id="tabs"></div><section id="content"></section></main>
+<footer>College Recruitment Management System · Academic project prototype · Data is stored only in this browser</footer>
+<script>
+const jobs=[
+{id:1,company:"TechNova Solutions",title:"Graduate Software Engineer",pkg:"₹6.5 LPA",cgpa:7,branch:"CSE, AIML, IT",deadline:"30 Nov 2026",status:"Open",applicants:42},
+{id:2,company:"DataBridge Analytics",title:"Junior Data Analyst",pkg:"₹5.2 LPA",cgpa:6.5,branch:"CSE, AIML, ECE",deadline:"05 Dec 2026",status:"Open",applicants:28},
+{id:3,company:"CloudAxis",title:"Cloud Support Associate",pkg:"₹4.8 LPA",cgpa:6,branch:"All branches",deadline:"12 Dec 2026",status:"Open",applicants:19},
+{id:4,company:"FinEdge Systems",title:"AI/ML Intern",pkg:"₹25,000/month",cgpa:7.5,branch:"AIML, CSE",deadline:"20 Nov 2026",status:"Closing soon",applicants:31}
+];
+let applications=JSON.parse(localStorage.getItem("crms_apps")||'[{"student":"Aarav Kumar","job":1,"status":"Shortlisted"},{"student":"Priya Reddy","job":2,"status":"Under Review"},{"student":"Rahul Sharma","job":1,"status":"Selected"}]');
+let tab="Overview";
+const roles={
+"Student":{desc:"Discover opportunities and manage your placement journey.",tabs:["Overview","Job Drives","My Applications","My Profile"]},
+"Placement Officer":{desc:"Coordinate student records, companies and campus recruitment drives.",tabs:["Overview","Manage Drives","Applications","Reports"]},
+"Company Recruiter":{desc:"Review applicants and update recruitment outcomes.",tabs:["Overview","Applicants","Job Postings"]},
+"Administrator":{desc:"Monitor users, access roles and system activity.",tabs:["Overview","Users","System Reports"]}
+};
+function save(){localStorage.setItem("crms_apps",JSON.stringify(applications))}
+function statsFor(role){let a=applications.length;return role==="Student"?[["Eligible drives","3"],["Applications",applications.filter(x=>x.student==="You").length],["Upcoming interviews","1"],["Profile completion","80%"]]:role==="Placement Officer"?[["Registered students","486"],["Active companies","32"],["Active drives",jobs.length],["Applications",a+118]]:role==="Company Recruiter"?[["Open positions",jobs.length],["Applicants",a+118],["Shortlisted","24"],["Selected","8"]]:[["Total users","524"],["Departments","8"],["Companies","32"],["Active drives",jobs.length]]}
+function render(){let role=document.getElementById("role").value;document.getElementById("heading").textContent=role+" Dashboard";document.getElementById("desc").textContent=roles[role].desc;
+document.getElementById("stats").innerHTML=statsFor(role).map(x=>`<div class="stat"><div class="label">${x[0]}</div><div class="num">${x[1]}</div><div class="label">Current overview</div></div>`).join("");
+document.getElementById("tabs").innerHTML=roles[role].tabs.map(t=>`<button class="tab ${tab===t?"active":""}" onclick="tab='${t}';renderContent()">${t}</button>`).join("");if(!roles[role].tabs.includes(tab))tab="Overview";renderContent()}
+function renderContent(){let role=document.getElementById("role").value;document.getElementById("tabs").innerHTML=roles[role].tabs.map(t=>`<button class="tab ${tab===t?"active":""}" onclick="tab='${t}';renderContent()">${t}</button>`).join("");
+let c=document.getElementById("content");
+if(tab==="Overview"){c.innerHTML=`<div class="split"><div class="panel"><h2>Recent activity</h2><table><tr><th>Activity</th><th>Status</th></tr><tr><td>TechNova recruitment drive</td><td><span class="status">Open</span></td></tr><tr><td>Student profile verification</td><td>In progress</td></tr><tr><td>Interview schedule update</td><td>Published</td></tr></table></div><div class="panel"><h2>Announcements</h2><p class="muted">Placement cell announcement</p><div class="notice">New placement drives are available. Check eligibility criteria and apply before the deadlines.</div><p class="muted" style="margin-top:14px">Reminder: Keep your resume and academic details updated.</p></div></div>${role==="Student"?`<div class="panel"><h2>Recommended opportunities</h2>${jobCards(true)}</div>`:"<div class='panel'><h2>Recruitment snapshot</h2><p class='muted'>Use the tabs above to manage recruitment activities. All records shown here are sample demonstration data.</p></div>"}`}
+else if(tab==="Job Drives"||tab==="Manage Drives"||tab==="Job Postings"){c.innerHTML=`<div class="panel"><h2>${role==="Student"?"Available placement drives":"Placement drive management"}</h2>${role!=="Student"?`<button class="primary" onclick="addDrive()">＋ Add sample drive</button>`:""}<div class="jobs" style="margin-top:14px">${jobCards(role==="Student")}</div></div>`}
+else if(tab==="My Applications"||tab==="Applications"||tab==="Applicants"){c.innerHTML=`<div class="panel"><h2>${tab}</h2><table><tr><th>Student</th><th>Company / Role</th><th>Status</th><th>Action</th></tr>${applications.map((a,i)=>{let j=jobs.find(x=>x.id===a.job)||jobs[0];return `<tr><td>${a.student}</td><td>${j.company}<br><span class="muted">${j.title}</span></td><td>${a.status}</td><td>${role==="Company Recruiter"||role==="Placement Officer"?`<select onchange="updateStatus(${i},this.value)"><option>${a.status}</option><option>Under Review</option><option>Shortlisted</option><option>Rejected</option><option>Selected</option><option>Waitlisted</option></select>`:"—"}</td></tr>`}).join("")}</table></div>`}
+else if(tab==="My Profile"){c.innerHTML=`<div class="panel"><h2>Student profile</h2><div class="formrow"><div class="field"><label>Full name</label><input value="Your Name"></div><div class="field"><label>Email</label><input value="student@college.edu"></div><div class="field"><label>Department</label><select><option>AIML</option><option>CSE</option><option>IT</option><option>ECE</option></select></div><div class="field"><label>CGPA</label><input type="number" value="8.2" step=".1"></div><div class="field"><label>Graduation year</label><input value="2028"></div><div class="field"><label>Skills</label><input value="Python, SQL, Machine Learning"></div><div class="field"><label>Upload resume</label><input type="file" accept=".pdf,.doc,.docx"></div></div><button class="primary" onclick="alert('Demo: profile details saved for this screen.')">Save Profile</button></div>`}
+else if(tab==="Reports"||tab==="System Reports"){c.innerHTML=`<div class="panel"><h2>Placement report summary</h2><table><tr><th>Metric</th><th>Count</th></tr><tr><td>Registered students</td><td>486</td></tr><tr><td>Eligible students</td><td>392</td></tr><tr><td>Students applied</td><td>318</td></tr><tr><td>Shortlisted</td><td>124</td></tr><tr><td>Selected</td><td>76</td></tr></table><button class="secondary" onclick="window.print()">Print / Save report as PDF</button></div>`}
+else if(tab==="Users"){c.innerHTML=`<div class="panel"><h2>User management</h2><table><tr><th>Name</th><th>Role</th><th>Status</th></tr><tr><td>Placement Cell</td><td>Placement Officer</td><td>Active</td></tr><tr><td>TechNova HR</td><td>Recruiter</td><td>Active</td></tr><tr><td>Demo Student</td><td>Student</td><td>Active</td></tr></table><p class="muted">User records are illustrative. Authentication and database services are not connected in this prototype.</p></div>`}
+}
+function jobCards(canApply){return jobs.map(j=>`<div class="job"><div style="display:flex;justify-content:space-between;gap:8px"><span class="tag">${j.company}</span><span class="status">${j.status}</span></div><h3>${j.title}</h3><p class="muted">Package: <b>${j.pkg}</b></p><p class="muted">Minimum CGPA: ${j.cgpa} · Branches: ${j.branch}</p><p class="muted">Deadline: ${j.deadline}</p>${canApply?`<button class="primary" onclick="apply(${j.id})">Apply now</button>`:`<span class="muted">${j.applicants} applicants</span>`}</div>`).join("")}
+function apply(id){let j=jobs.find(x=>x.id===id);if(j.cgpa>8.2){alert("Not eligible: required CGPA is "+j.cgpa);return}if(applications.some(a=>a.student==="You"&&a.job===id)){alert("You have already applied for this drive.");return}applications.push({student:"You",job:id,status:"Under Review"});save();alert("Application submitted successfully!");tab="My Applications";render()}
+function updateStatus(i,s){applications[i].status=s;save();renderContent()}
+function addDrive(){jobs.push({id:jobs.length+1,company:"New Demo Company",title:"Associate Engineer",pkg:"₹5 LPA",cgpa:6,branch:"All branches",deadline:"31 Dec 2026",status:"Open",applicants:0});alert("A sample drive has been added.");renderContent()}
+render();
+</script></body></html>
